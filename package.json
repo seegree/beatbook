@@ -1,0 +1,22 @@
+{
+  "name": "beatbook",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "build": "node build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:ui": "node tests/play.mjs && node tests/beatlab.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
+    "@fontsource-variable/dm-sans": "^6.0.2",
+    "esbuild": "^0.28.2",
+    "lucide": "^1.98.0",
+    "playwright": "^1.65.1"
+  },
+  "dependencies": {
+    "qrcode-terminal": "^0.12.0"
+  }
+}
