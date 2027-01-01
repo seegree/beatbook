@@ -77,6 +77,10 @@ $('#root').innerHTML = `
   <main class="shell" id="main"></main>
   <dialog id="help">
     <div class="helphead"><h2>Playing a beat</h2><button class="round" id="close" aria-label="Close help">${icon('X')}</button></div>
+    <div id="offline-help" hidden>
+      <strong id="offline-state" role="status"></strong>
+      <p id="install-tip">On iPad, use Safari’s Share menu to add Beatbook to your Home Screen. Open the icon once while online and wait for “Ready offline”.</p>
+    </div>
     <p>Hit <b>Play</b> and listen. Follow the counts from left to right. Play the colored squares in the same column together.</p>
     <div class="guide">
       <span class="tile hat hit">×</span> Hi-hat <span class="tile hat hit opened">×</span> Open hi-hat
@@ -705,3 +709,37 @@ function openLink() {
 }
 window.addEventListener('hashchange', openLink)
 openLink()
+
+async function enableOffline() {
+  if (!['http:', 'https:'].includes(location.protocol) || !isSecureContext || !('serviceWorker' in navigator)) return
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches
+  const firstVisit = !navigator.serviceWorker.controller
+  const status = $('#offline-state')
+  $('#offline-help').hidden = false
+  $('#install-tip').hidden = standalone
+  status.textContent = 'Saving for offline use…'
+  try {
+    // An existing worker can be ready even if the device is already offline.
+    const base = new URL('./', location.href).href
+    const registration = await navigator.serviceWorker.register('./sw.js', {scope:'./',updateViaCache:'none'})
+    if (!registration.active && registration.installing) {
+      const worker = registration.installing
+      await new Promise((resolve,reject) => {
+        function check() {
+          if (worker.state === 'activated') resolve()
+          if (worker.state === 'redundant') reject()
+        }
+        worker.addEventListener('statechange',check)
+        check()
+      })
+    }
+    const ready = await navigator.serviceWorker.ready
+    if (ready.scope !== base || !await caches.match(base + 'index.html')) throw new Error('Offline copy unavailable')
+    status.textContent = 'Ready offline'
+    if (firstVisit || standalone) announce('Ready offline')
+  } catch {
+    status.textContent = 'Reconnect and reopen Beatbook to set up offline play.'
+    if (standalone) announce(status.textContent)
+  }
+}
+enableOffline()

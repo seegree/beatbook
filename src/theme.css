@@ -534,3 +534,8 @@ nav { gap: clamp(14px, 2.1vw, 34px); margin-right: 0 }
   .lab-page .title h1 { font-size: 30px }
   .grid-switch button, .rock-modes button { font-size: 12px }
 }
+
+#offline-help { background: #dcf5e8; border-radius: 12px; margin-top: 12px; padding: 12px 15px }
+#offline-state { color: #155a42 }
+#offline-help p { margin-top: 4px }
+#notice { bottom: calc(25px + env(safe-area-inset-bottom, 0px)) }

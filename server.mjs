@@ -23,15 +23,27 @@ export function showCode(url) {
   })
 }
 
+const publicFiles = new Map([
+  ['/sw.js','text/javascript'],
+  ['/manifest.webmanifest','application/manifest+json'],
+  ...[167,180,192,512].map(n=>['/icons/drum-'+n+'.png','image/png'])
+])
 export function appServer(html) {
   // No directory serving, user data endpoints or requests to other services.
-  return http.createServer((req,res) => {
+  return http.createServer(async (req,res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405).end()
-    if (!['/','/index.html'].includes(req.url)) return res.writeHead(404).end()
-    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache',
+    const path = req.url.split('?')[0]
+    const page = ['/','/index.html'].includes(path)
+    if (!page && !publicFiles.has(path)) return res.writeHead(404).end()
+    let body = html
+    if (!page) {
+      try { body = await readFile(new URL('.'+path,import.meta.url)) }
+      catch { return res.writeHead(404).end() }
+    }
+    res.writeHead(200,{'Content-Type':page ? 'text/html; charset=utf-8' : publicFiles.get(path),'Cache-Control':'no-cache',
       'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
       'Permissions-Policy':'microphone=(), camera=(), geolocation=()'})
-    res.end(html)
+    res.end(body)
   })
 }
 

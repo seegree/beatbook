@@ -1,0 +1,23 @@
+{
+  "name": "Beatbook",
+  "short_name": "Beatbook",
+  "description": "Drum practice with 40 lessons and BeatLab.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#f8f7f0",
+  "background_color": "#f8f7f0",
+  "icons": [
+    {
+      "src": "./icons/drum-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/drum-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

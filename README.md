@@ -4,6 +4,14 @@ Beatbook is a drum practice app with 40 playable lessons and a grid for building
 
 [Play Beatbook](https://seegree.github.io/beatbook/) · [Open BeatLab](https://seegree.github.io/beatbook/#beatlab) · [Desktop preview](./previews/desktop.png) · [Phone preview](./previews/phone.png) · [Take turns](./previews/take-turns.png)
 
+## Install on iPad
+
+1. Open [Beatbook](https://seegree.github.io/beatbook/) in Safari while connected to the internet.
+2. Tap **Share** and choose **Add to Home Screen**. Look under **More** if needed. Enable **Open as Web App** if shown, then tap **Add**.
+3. Open the yellow drum icon once while online. Wait for **Ready offline**. You can check that status again under **How to play**.
+
+All 40 lessons, the drum sounds, favorites and BeatLab work offline. Keep using the Home Screen icon for your saved beats. Browser and installed copies can have separate storage. If site data gets cleared, reopen online to download the app again. [Apple’s iPad instructions](https://support.apple.com/guide/ipad/ipad8f1f7a29/ipados)
+
 ## Try one round
 
 Start with **The Backbeat**. Listen together twice. Look away while your partner adds a kick anywhere on the blue row. Try to copy the new beat by ear, then switch roles.
@@ -16,7 +24,7 @@ To practice keeping time, try the same exchange with **Click** on. The click kee
 
 - For offline use, download [index.html](./index.html) and open it in your browser. The app, fonts, illustration and drum sounds are in that file. It works offline.
 - For a local preview on a phone or tablet, run `npm ci` on the Mac and connect both devices to the same home network. Double-click **Play on phone.command** in Finder and scan the code in Terminal, or type the displayed address into the phone browser. Keep the Mac awake. Press Control-C in that window when done. The shortcut needs Node and the installed dependencies in this folder.
-- Use the shortcut only on a trusted network. While it runs, people on the network can load the practice book. The server only serves the app. It does not provide access to other files.
+- Use the shortcut only on a trusted network. While it runs, people on the network can load the practice book. The server only serves the app, manifest, icons and offline worker. It does not provide access to other files.
 - Favorites, edits, tempo and the last open beat use browser storage. They stay in that browser at that address. They do not sync between devices or move with a copied HTML file. Changes may disappear in private browsing or if browser storage is cleared.
 - The app runs in your browser. It has no account system, microphone access, analytics or uploads. Loading the hosted version requests the page from GitHub Pages. Playback stops when the page goes into the background.
 
@@ -67,6 +75,8 @@ Beats 25–32 cover hi-hat variations, triplets and shuffles. Beats 33–40 cove
 
 The source is in `src/`. The patterns and teaching cues live in `src/beats.js`. Each pattern has a permanent numeric ID for browser saves. Assign a fresh ID when adding a pattern and keep existing IDs when reordering the book. Each row contains four groups of equal subdivisions. A period means silence, x is a hit, o opens the hat, and g is a quiet snare. The playback scheduler uses the Web Audio clock.
 
-After source edits, run `npm run build` to rebuild the portable file. Use `npm start` for a loopback-only preview at [localhost](http://127.0.0.1:4180/). Run `npm test` for pattern and server tests, then `npm run test:ui` for the installed Chrome tests. The browser test checks timing, answers, muting, touch edits, saved state, navigation and layout. Run `npm ci` first if restoring the project on another Mac.
+After source edits, run `npm run build` to regenerate the portable file and versioned offline worker. Commit both index.html and sw.js for Pages. The offline worker runs on HTTPS or localhost. To refresh icons from the SVG logo, run `node icons.mjs` before building. Run `node tests/offline.mjs` with Chrome, or add `--webkit` with Playwright WebKit installed, to test a cold launch after the server shuts down.
+
+ Use `npm start` for a loopback-only preview at [localhost](http://127.0.0.1:4180/). Run `npm test` for pattern and server tests, then `npm run test:ui` for the installed Chrome tests. The browser test checks timing, answers, muting, touch edits, saved state, navigation and layout. Run `npm ci` first if restoring the project on another Mac.
 
 See [art and sound notes](./ASSETS.md) for the artwork prompt, sources and licenses.

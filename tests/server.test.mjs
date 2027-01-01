@@ -18,6 +18,18 @@ test('the preview serves only the standalone app', async () => {
   try {
     const url = 'http://127.0.0.1:'+server.address().port
     assert.equal(await (await fetch(url)).text(),html)
+    const manifest = await (await fetch(url+'/manifest.webmanifest')).json()
+    assert.equal(manifest.display, 'standalone')
+    assert.equal(manifest.start_url, './')
+    assert.equal(manifest.scope, './')
+    for (const size of [167,180,192,512]) {
+      const icon = await fetch(url+'/icons/drum-'+size+'.png')
+      assert.equal(icon.headers.get('content-type'),'image/png')
+      const data = Buffer.from(await icon.arrayBuffer())
+      assert.equal(data.readUInt32BE(16),size)
+      assert.equal(data.readUInt32BE(20),size)
+    }
+    assert.equal((await fetch(url+'/sw.js')).headers.get('content-type'),'text/javascript')
     assert.equal((await fetch(url+'/src/app.js')).status,404)
     assert.equal((await fetch(url+'/.sources/')).status,404)
     assert.equal((await fetch(url+'/',{method:'POST'})).status,405)
